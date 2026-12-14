@@ -36,7 +36,7 @@ serde_json = { version = "=1.0.157", features = ["preserve_order"] }
 thiserror = "=2.0.21"
 # Links, addresses and hosts.
 url = "=2.5.9"
-unicode-segmentation = "=1.13.3"
+unicode-segmentation = "=1.14.0"
 unicode-normalization = "=0.1.26"
 # The page's HTML, built with automatic escaping.
 maud = "=0.27.0"
@@ -63,7 +63,7 @@ time = { version = "=0.3.55", default-features = false, features = ["std", "form
 uuid = { version = "=1.29.3", default-features = false, features = ["std", "v4", "serde"] }
 base64 = "=0.23.1"
 ring = "=0.17.14"
-rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "=0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 # Outbound HTTP to payment providers, banks, wallets and the screening services.
 reqwest = { version = "=0.13.5", default-features = false, features = ["rustls-no-provider", "json", "http2"] }
 # Lets the payment port be a trait object.
