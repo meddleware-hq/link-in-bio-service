@@ -36,6 +36,13 @@ docker run --rm --read-only -p 127.0.0.1:8080:8080 -v "$PWD/examples:/config:ro"
   -e SITE_CONFIG=/config/site.json -e MANIFEST=/config/manifest.json quay.io/meddleware-org/link-in-bio-service:<version> serve --mode static
 ```
 
+## Run, upgrade and back up the hosted service
+
+- **Run.** One image, five processes (the table in [docs/HOSTED.md](docs/HOSTED.md#process-roles)): `migrate` once, then `serve --mode pages`, `app` and `admin`, and one `worker`. Each takes the database role named there, so a process that serves the public never holds write rights. Every setting is an environment variable; the list, with what each switch does when it is unset, is in [docs/HOSTED.md](docs/HOSTED.md#configuration). The page is a separate image (`link-in-bio-ui`).
+- **Upgrade.** Roll in this order: run `link-in-bio migrate` from the new image (it applies the schema and exits; it is the only process with the owner role), then start the new `app`, `admin` and `pages` processes, then the `worker`. Only one worker holds the advisory lock at a time, so a second one idles until the first stops. The images are signed; verify the digest before you pin it (the `cosign verify` command above).
+- **Back up.** Everything the service keeps is in PostgreSQL (the table under [Data](docs/HOSTED.md#data); pictures are rows in `lib.assets`, not files), so a backup is a backup of that database: `pg_dump` the service's database (the one `DATABASE_URL` names), copy it somewhere that is not the same disk, and test the restore into an empty database. The platform's own schedule is the workspace's `postgres-backup` job (daily dump, optional encrypted offsite copy) and its restore drill; a self-hoster needs the same two things, a copy off the machine and a restore that has been run.
+- **Restore.** Restore the dump into an empty database, run `link-in-bio migrate` (the migrations are tracked, so it applies only what is missing), and start the processes. A single account's page can also be put back from its own export (`GET /api/v1/me/export`, then `PUT /api/v1/page`).
+
 ## The page document
 
 ```json
