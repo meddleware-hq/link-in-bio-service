@@ -143,6 +143,8 @@ impl Oidc {
     /// Build the sign-in machinery. Nothing is fetched yet: the provider is contacted at the first sign-in, so an outage of the provider does not stop the console starting.
     pub fn new(cfg: OidcConfig) -> Result<Arc<Self>, ApiError> {
         // One TLS stack for the process (idempotent), before any client is built.
+        // rustls 0.23.48 deprecates the ring provider (no hybrid post-quantum key exchange); ring stays for static musl builds without a C toolchain (FU-0283).
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         // The cookie names must carry the prefix, or the browser would not enforce Secure, Path=/ and no Domain.
         if !cfg.cookie_name.starts_with("__Host-") || !cfg.binding_cookie_name.starts_with("__Host-") {

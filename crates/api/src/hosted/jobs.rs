@@ -411,6 +411,8 @@ pub async fn tick(app: &Shared, http: &reqwest::Client, s: &mut Schedule, feeds:
 /// Runs until `stop` resolves, holding the single-writer lock. `feeds` are the bank feeds ([`bank_feeds`]).
 pub async fn run(app: Shared, feeds: Vec<Box<dyn BankFeed>>, stop: impl std::future::Future<Output = ()>) {
     // The lock is a database advisory lock, so only one worker runs the duties even if several start.
+    // rustls 0.23.48 deprecates the ring provider (no hybrid post-quantum key exchange); ring stays for static musl builds without a C toolchain (FU-0283).
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     let http = reqwest::Client::builder()
         .user_agent(concat!("link-in-bio/", env!("CARGO_PKG_VERSION")))

@@ -236,6 +236,8 @@ impl OpenPayments {
     /// The HTTP client for Open Payments: the shared provider client's rules (no redirects, short timeouts) and the
     /// [`PublicOnly`] resolver.
     pub fn http_client() -> reqwest::Client {
+        // rustls 0.23.48 deprecates the ring provider (no hybrid post-quantum key exchange); ring stays for static musl builds without a C toolchain (FU-0283).
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         reqwest::Client::builder()
             .user_agent(concat!("link-in-bio/", env!("CARGO_PKG_VERSION")))

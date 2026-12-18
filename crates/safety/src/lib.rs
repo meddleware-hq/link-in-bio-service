@@ -411,6 +411,8 @@ impl WebRiskLookup {
 
     /// A lookup screener with its allowances.
     pub fn new(key: String, free_monthly: i64, paid_monthly: i64) -> Self {
+        // rustls 0.23.48 deprecates the ring provider (no hybrid post-quantum key exchange); ring stays for static musl builds without a C toolchain (FU-0283).
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         let http = reqwest::Client::builder()
             .user_agent(concat!("link-in-bio/", env!("CARGO_PKG_VERSION")))

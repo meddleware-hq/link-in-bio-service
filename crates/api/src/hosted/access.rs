@@ -152,6 +152,8 @@ struct KetoCheck {
 impl Admins {
     /// The checker for a configuration: keys start empty for a remote set and loaded for a fixed one.
     pub fn new(cfg: AccessConfig) -> Arc<Self> {
+        // rustls 0.23.48 deprecates the ring provider (no hybrid post-quantum key exchange); ring stays for static musl builds without a C toolchain (FU-0283).
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(5))
