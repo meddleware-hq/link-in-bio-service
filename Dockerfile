@@ -45,9 +45,9 @@ FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872
 ARG VERSION=dev
 ARG VENDOR="Meddleware"
 ARG DESCRIPTION="Link in Bio: link pages rendered on the server, with their interoperable documents."
-ARG SOURCE_URL="https://github.com/meddleware-org/link-in-bio-service"
-ARG DOCUMENTATION_URL="https://github.com/meddleware-org/link-in-bio-service#readme"
-ARG IMAGE_URL="https://quay.io/meddleware-org/link-in-bio-service"
+ARG SOURCE_URL="https://github.com/meddleware-hq/link-in-bio-service"
+ARG DOCUMENTATION_URL="https://github.com/meddleware-hq/link-in-bio-service#readme"
+ARG IMAGE_URL="https://quay.io/meddleware/link-in-bio-service"
 
 LABEL org.opencontainers.image.title="link-in-bio-service" \
       org.opencontainers.image.description="${DESCRIPTION}" \

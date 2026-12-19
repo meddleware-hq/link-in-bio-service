@@ -15,7 +15,7 @@
   documents, WebFinger, security.txt, HTTP message signatures, GNAP, the Access JWT; AUDIT_TEMPLATE_IOP.md (2026-11-19), ●: the account export and
   deletion, the page format, the published OpenAPI files, the dependencies; AUDIT_TEMPLATE_PRIV.md (2026-11-20), ●: the visitor's browser, the
   account's data, the third-party link screening; AUDIT_TEMPLATE_CONF.md (2026-11-26), ●: the settings that can carry a credential.
-**Deployment status:** `v0.0.4` tagged (image `quay.io/meddleware-org/link-in-bio-service`, signed by CI). The workspace's
+**Deployment status:** `v0.0.4` tagged (image `quay.io/meddleware/link-in-bio-service`, signed by CI). The workspace's
   `config/images.yaml` and `post-bootstrap/link-in-bio/overlays/default` pinned `0.0.3`
   (`sha256:4a7fbc5c…`) at review; the hosted service runs on testnet with every switch closed (`SIGNUP_MODE=closed`,
   `TERMS_VERSION=unset`, `THIRD_PARTY_PAGES=off`, `BILLING_PROVIDERS=chain-payments` on testnet, `CUSTOM_HOSTNAME_CAP=0`,
@@ -68,7 +68,7 @@
 
 **Backups:** included in the shared tier's backup (the platform's); a restore drill of `link_in_bio` is the platform's
   restore-drill set (pre-mainnet evidence, DB-M9)
-**Images:** `quay.io/meddleware-org/link-in-bio-service` (Docker Hub mirror), tags `0.0.2`–`0.0.4`
+**Images:** `quay.io/meddleware/link-in-bio-service` (Docker Hub mirror), tags `0.0.2`–`0.0.4`
 **Base images:** `docker.io/library/rust:1-slim@sha256:4df2ae8c…` (build) · `gcr.io/distroless/cc-debian13:nonroot@sha256:cb87acc5…`
   (runtime)
 **Runtime user:** 65532 (distroless nonroot)   **Runtime FS:** read-only root; no writable mount
