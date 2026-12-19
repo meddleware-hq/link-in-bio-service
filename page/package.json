@@ -17,7 +17,7 @@
     "lhci": "lhci autorun"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.16.0",
+    "@lhci/cli": "^0.18.0",
     "@meddleware/design-tokens": "^0.1.17",
     "@meddleware/frontend-config": "^0.0.21",
     "@meddleware/ui": "0.1.49",
