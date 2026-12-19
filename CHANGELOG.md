@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.0.21] - 2026-12-19
+
+### Changed
+
+- Published from the GitHub organisation `meddleware-hq`: the repository moved, so the release signature, provenance and registry namespace follow. No code change.
+
 ## [0.0.20] - 2026-12-11
 
 - Every API error is an RFC 9457 problem document (`application/problem+json`: `type` `about:blank`, `title`, `status`, `detail`); `error` (the plain words), `code`, `issues`, `retryAfter` and `signIn` stay as extension members, so the console and the account app are unchanged (workspace decision D178). The committed OpenAPI documents describe it.
