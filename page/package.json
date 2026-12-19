@@ -19,12 +19,12 @@
   "devDependencies": {
     "@lhci/cli": "^0.18.0",
     "@meddleware/design-tokens": "^0.1.17",
-    "@meddleware/frontend-config": "^0.0.21",
-    "@meddleware/ui": "0.1.49",
+    "@meddleware/frontend-config": "^0.0.22",
+    "@meddleware/ui": "0.1.50",
     "@playwright/test": "~1.66.0",
-    "lucide-static": "1.85.0",
-    "simple-icons": "16.39.0",
-    "stylelint": "^18.1.0",
+    "lucide-static": "1.93.0",
+    "simple-icons": "16.41.0",
+    "stylelint": "^18.2.0",
     "stylelint-config-standard": "^41.1.0"
   },
   "overrides": {
