@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## [0.0.22] - 2026-12-20
+
+### Changed
+
+- The page's design tokens, `@meddleware/ui` and test configuration moved to their latest releases (`@meddleware/design-tokens` 0.1.19, `@meddleware/ui` 0.1.52, `@meddleware/frontend-config` 0.0.24).
+- A release reads the green CI result of the tagged commit where the workflow supports it, and GitHub no longer pushes to the private registry.
 
 ## [0.0.21] - 2026-12-19
 
