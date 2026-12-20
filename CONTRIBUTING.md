@@ -42,7 +42,7 @@ A change is ready when they all pass locally.
 5. Add or update tests with the behaviour they cover. A bug fix comes with a test that failed before it.
 6. **A new manifest field** touches the parser, the model, the renderer, `fixtures/manifests.json`, the specification if other software can see it, and the editor (link-in-bio-ui) together.
 7. **A new theme option** must pass the contrast table or be refused with a fix, and changes `page/src/page.css` and the fixtures.
-8. A route change is made in `crates/api/src/hosted/routes.rs` and regenerates the OpenAPI files (`UPDATE_OPENAPI=1 cargo test -p link-in-bio-api`).
+8. A route change is made in `crates/api/src/hosted/routes.rs` and regenerates the OpenAPI files (`UPDATE_OPENAPI=1 cargo test -p link-in-bio-api`). A version bump does not need it to pass CI (the test ignores `info.version`), but regenerating keeps the committed files at the release number.
 9. Add a line to `CHANGELOG.md`.
 10. Security problems go to the address in [`SECURITY.md`](SECURITY.md), never to a public issue.
 

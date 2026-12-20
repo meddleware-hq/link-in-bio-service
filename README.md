@@ -26,14 +26,14 @@ cargo run -p link-in-bio -- serve --mode static --config examples/site.json --ma
 # open http://127.0.0.1:4298/
 ```
 
-Container: `quay.io/meddleware-org/link-in-bio-service` (also on Docker Hub), multi-arch, signed with cosign (keyless,
+Container: `quay.io/meddleware/link-in-bio-service` (also on Docker Hub), multi-arch, signed with cosign (keyless,
 this repository's `docker-publish.yml` on a `v*` tag) and shipped with SBOMs and build provenance:
 
 ```bash
-cosign verify --certificate-identity-regexp '^https://github.com/meddleware-org/link-in-bio-service/\.github/workflows/docker-publish\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com quay.io/meddleware-org/link-in-bio-service@<digest>
+cosign verify --certificate-identity-regexp '^https://github.com/meddleware-hq/link-in-bio-service/\.github/workflows/docker-publish\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com quay.io/meddleware/link-in-bio-service@<digest>
 docker run --rm --read-only -p 127.0.0.1:8080:8080 -v "$PWD/examples:/config:ro" \
-  -e SITE_CONFIG=/config/site.json -e MANIFEST=/config/manifest.json quay.io/meddleware-org/link-in-bio-service:<version> serve --mode static
+  -e SITE_CONFIG=/config/site.json -e MANIFEST=/config/manifest.json quay.io/meddleware/link-in-bio-service:<version> serve --mode static
 ```
 
 ## Run, upgrade and back up the hosted service

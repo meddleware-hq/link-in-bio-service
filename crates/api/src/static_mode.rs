@@ -283,7 +283,7 @@ mod tests {
         .unwrap();
         // An organisation page with a Nostr key, a DID and one profile link.
         let manifest = br#"{"schema":1,"identity":{"kind":"organization","displayName":"Meddleware","handle":"meddleware","nostrPubkey":"0000000000000000000000000000000000000000000000000000000000000001","atprotoDid":"did:plc:abcdefghijklmnopqrstuvwx"},
-            "items":[{"id":"gh","title":"GitHub","url":"https://github.com/meddleware-org","identity":true}]}"#;
+            "items":[{"id":"gh","title":"GitHub","url":"https://github.com/meddleware-hq","identity":true}]}"#;
         Arc::new(Site::build(config, manifest, std::path::Path::new("."), None, 1_794_787_200).unwrap())
     }
 

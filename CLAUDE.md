@@ -34,7 +34,9 @@ documents other software reads (Profile Links, JSON-LD, WebFinger, ActivityPub, 
   given to an account are kept readable for their holder until used.
 - **Every route is in a table.** `crates/api/src/hosted/routes.rs` lists every app and admin route. The OpenAPI files in
   `openapi/` are generated from it, and a test sends a request to each entry
-  (`UPDATE_OPENAPI=1 cargo test -p link-in-bio-api` after a change).
+  (`UPDATE_OPENAPI=1 cargo test -p link-in-bio-api` after a change). The snapshot test ignores `info.version` (the served
+  document takes it from `CARGO_PKG_VERSION`), so a release bump never needs a regeneration to pass; regenerate anyway
+  when you bump, so the committed files show the release (0.0.22's CI failed on exactly this before the test ignored it).
 - **No `unsafe`**, and no `unwrap` or `expect` on request paths, except the operating system's random number generator
   in `link-in-bio-auth` (it cannot fail on a running Linux). Release builds keep overflow checks and abort on panic.
 

@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## [0.0.22] - 2026-12-20
+
+### Changed
+
+- The page's design tokens, `@meddleware/ui` and test configuration moved to their latest releases (`@meddleware/design-tokens` 0.1.19, `@meddleware/ui` 0.1.52, `@meddleware/frontend-config` 0.0.24).
+- The OpenAPI snapshot test ignores `info.version`, so bumping the crate version no longer fails CI until the files are regenerated (the committed files still carry the release number).
+- A release reads the green CI result of the tagged commit where the workflow supports it, and GitHub no longer pushes to the private registry.
+
+## [0.0.21] - 2026-12-19
+
+### Changed
+
+- Published from the GitHub organisation `meddleware-hq`: the repository moved, so the release signature, provenance and registry namespace follow. No code change.
 
 ## [0.0.20] - 2026-12-11
 
