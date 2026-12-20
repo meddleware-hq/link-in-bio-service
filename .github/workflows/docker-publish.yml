@@ -133,7 +133,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install cargo-cyclonedx
-        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
           tool: cargo-cyclonedx@0.5.9
 
@@ -235,7 +235,8 @@ jobs:
   publish-arch:
     name: Push ${{ matrix.arch }} (quay.io + Docker Hub)
     needs: [version, build]
-    if: needs.version.outputs.dry_run != 'true'
+    # Runs when nothing before it failed; the skipped CI fallback above it must not skip this job.
+    if: ${{ !cancelled() && !failure() && (needs.version.outputs.dry_run != 'true') }}
     strategy:
       matrix:
         # One push job per architecture.
@@ -283,7 +284,8 @@ jobs:
   merge-docker-public:
     name: Merge + sign (quay.io + Docker Hub)
     needs: [version, publish-arch, sbom-crates]
-    if: needs.version.outputs.dry_run != 'true'
+    # Runs when nothing before it failed; the skipped CI fallback above it must not skip this job.
+    if: ${{ !cancelled() && !failure() && (needs.version.outputs.dry_run != 'true') }}
     runs-on: ubuntu-latest
     outputs:
       # The index digest is what the mirror job copies, and what a consumer verifies.
@@ -452,7 +454,8 @@ jobs:
   merge-dry-run:
     name: Dry run (merge + scan in a local registry)
     needs: [version, build, sbom-crates]
-    if: needs.version.outputs.dry_run == 'true'
+    # Runs when nothing before it failed; the skipped CI fallback above it must not skip this job.
+    if: ${{ !cancelled() && !failure() && (needs.version.outputs.dry_run == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
