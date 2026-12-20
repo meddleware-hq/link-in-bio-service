@@ -117,19 +117,33 @@ pub fn admin_document() -> Value {
 #[cfg(test)]
 mod tests {
     /// `openapi/app.json` and `openapi/admin.json` are what the route tables generate (`UPDATE_OPENAPI=1` rewrites them).
+    ///
+    /// The one field the comparison ignores is `info.version`. The served document takes it from the crate version at build
+    /// time, so it changes with every release; if the snapshot had to match it, bumping the version in `Cargo.toml` would
+    /// fail this test on every release until someone regenerated the files (it did, on 0.0.22). A route change still fails
+    /// the test, and a rewrite refreshes the version in the files.
     #[test]
     fn the_committed_documents_match() {
-        for (file, doc) in [("app.json", super::app_document()), ("admin.json", super::admin_document())] {
+        for (file, mut doc) in [("app.json", super::app_document()), ("admin.json", super::admin_document())] {
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../openapi").join(file);
-            // The committed file is the pretty-printed document with a final newline.
-            let text = serde_json::to_string_pretty(&doc).unwrap() + "\n";
-            // Setting the variable rewrites the files, which is how a route change is committed.
+            // The rewrite writes the document exactly as built, current version included.
             if std::env::var("UPDATE_OPENAPI").as_deref() == Ok("1") {
                 std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-                std::fs::write(&path, &text).unwrap();
+                std::fs::write(&path, serde_json::to_string_pretty(&doc).unwrap() + "\n").unwrap();
             }
-            // A missing file reads as empty, so it fails the comparison.
+            // A missing file reads as empty, so it fails the comparison below.
             let committed = std::fs::read_to_string(&path).unwrap_or_default();
+            // The version the snapshot carries is copied into the built document, so only the rest is compared. A snapshot
+            // with no string version is not a document this service wrote, and falls through to the failing comparison.
+            if let Some(v) = serde_json::from_str::<serde_json::Value>(&committed)
+                .ok()
+                .and_then(|c| c.pointer("/info/version").cloned())
+                .filter(serde_json::Value::is_string)
+            {
+                doc["info"]["version"] = v;
+            }
+            // The committed file is the pretty-printed document with a final newline.
+            let text = serde_json::to_string_pretty(&doc).unwrap() + "\n";
             assert_eq!(
                 committed, text,
                 "openapi/{file} is out of date: UPDATE_OPENAPI=1 cargo test -p link-in-bio-api"
