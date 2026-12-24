@@ -4,6 +4,7 @@
 
 ### Changed
 
+- CI: the green-CI read is pinned to the web-foundation commit that refuses a tag on a commit that is not on main, even when the CI fallback would pass (workspace FU-0361).
 - CI: the release workflow's header and the repository's notes no longer describe the removed private-registry mirror job or its credentials (the private registry is filled on the node).
 - Dependencies: an override gives postcss-html (stylelint's HTML/Vue syntax, development only) htmlparser2 ^12, so domutils is 4.1.2 and the high advisories of 2026-12-24 no longer fail the audit.
 
