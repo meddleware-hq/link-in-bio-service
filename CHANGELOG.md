@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- CI: the release workflow's header and the repository's notes no longer describe the removed private-registry mirror job or its credentials (the private registry is filled on the node).
+
 ## [0.0.22] - 2026-12-20
 
 ### Changed

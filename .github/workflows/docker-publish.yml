@@ -11,25 +11,25 @@ name: Publish (Docker)
 #   - GitHub-native build-provenance attestation
 #   - `latest` is published ONLY for stable (non-pre-release) semver tags
 #
-# Job graph: version, verify (CI checks), sbom-crates -> build (amd64 + arm64, OCI archives, NO registry
+# Job graph: version, verify (reads the CI result; ci runs CI only when there is none), sbom-crates -> build (amd64 + arm64, OCI archives, NO registry
 # credentials) -> publish-arch (pushes <sha>-<arch>) -> merge-docker-public (imagetools create, Trivy scan by
-# digest, sign, attest) -> mirror-private. The <sha>-<arch> tags are build intermediates, never releases:
+# digest, sign, attest). The <sha>-<arch> tags are build intermediates, never releases:
 # deploy by the signed index digest (docs/images/IMAGES.md in the workspace).
 #
 # Dry run: Actions -> "Publish (Docker)" -> Run workflow (dry_run defaults to true). It builds both
 # architectures natively, then merges and scans them in a throwaway registry on the runner. Nothing is
 # pushed to quay.io or Docker Hub, nothing is signed, no secret is read.
 #
-# Public registries (quay.io, Docker Hub) get the full treatment. The self-hosted
-# registry receives the SAME published image by digest (cosign copy, never a rebuild; the
-# `mirror-private` job is best-effort, continue-on-error, since it may not be configured yet).
+# Only the public registries (quay.io, Docker Hub) are written, and they get the full treatment. GitHub never
+# pushes to the private registry: the node fills it, copying each published image by digest after the digest
+# consensus (ADR-0017 and docs/images/IMAGES.md in the workspace repository), so this workflow holds no
+# credential for it.
 #
 # Required repository configuration:
-#   Secrets: QUAY_USERNAME/QUAY_TOKEN, DOCKERHUB_USERNAME/DOCKERHUB_TOKEN,
-#            PRIVATE_REGISTRY_USERNAME/PRIVATE_REGISTRY_TOKEN
+#   Secrets: QUAY_TOKEN, DOCKERHUB_TOKEN
+#   Vars: QUAY_USERNAME, DOCKERHUB_USERNAME (account names, not secret)
 #   Vars (optional overrides): QUAY_NAMESPACE, DOCKERHUB_NAMESPACE,
-#            PRIVATE_REGISTRY, PRIVATE_NAMESPACE, VENDOR, DESCRIPTION,
-#            SOURCE_URL, DOCUMENTATION_URL, IMAGE_URL
+#            VENDOR, DESCRIPTION, SOURCE_URL, DOCUMENTATION_URL, IMAGE_URL
 
 # A pushed version tag publishes a release; a manual run is a dry run unless it is switched off on a tag.
 on:
@@ -288,7 +288,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && (needs.version.outputs.dry_run != 'true') }}
     runs-on: ubuntu-latest
     outputs:
-      # The index digest is what the mirror job copies, and what a consumer verifies.
+      # The index digest is what a deployment pins (the node copies it into the private registry), and what a consumer verifies.
       digest: ${{ steps.merge.outputs.digest }}
     permissions:
       contents: read

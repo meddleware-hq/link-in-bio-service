@@ -30,7 +30,7 @@ npm run shots               # after a layout change: capture, then look at test-
 
 The image is checked with `docker build -t link-in-bio-service:dev . && bash scripts/smoke.sh link-in-bio-service:dev`.
 The README ("Quick start") and [CLAUDE.md](CLAUDE.md) ("Layers and commands") show the same commands with their context. CI runs them on every push and
-pull request (`.github/workflows/rust-ci.yml`), and the release workflow runs them again on the tagged commit.
+pull request (`.github/workflows/rust-ci.yml`), and the release workflow reads that result for the tagged commit (it runs them again only when there is none).
 A change is ready when they all pass locally.
 
 ## Proposing a change
