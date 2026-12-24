@@ -339,8 +339,12 @@ pub async fn require_admin(State(app): State<Shared>, mut req: Request, next: Ne
         Ok(None) => match identify_by_access(&app, req.headers()).await {
             Ok(Some(o)) => o,
             Ok(None) => return unauthorized(&app),
+            // An Access token that fails the check is "not signed in" like no token at all, so it names where a sign-in starts too (any other error keeps its own answer).
+            Err(ApiError::Unauthorized) => return unauthorized(&app),
             Err(e) => return e.into_response(),
         },
+        // A session that fails is treated the same way: only an unauthorised answer becomes the sign-in hint.
+        Err(ApiError::Unauthorized) => return unauthorized(&app),
         Err(e) => return e.into_response(),
     };
     // The handlers read the operator from the request.

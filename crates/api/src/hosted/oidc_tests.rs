@@ -660,6 +660,9 @@ async fn the_modes_decide_which_paths_exist() {
     assert!(bare.body.get("signIn").is_none());
     // both: the Access token works, a session works, and with both the session is the one used.
     let Some(e) = env(AdminAuth::Both).await else { return };
+    // A token that fails verification is not signed in either: the 401 names the sign-in, as it does for no token (it used to be a bare 401 and the console sent people to the access gate in a loop).
+    let refused = call(&e, "GET", "/api/v1/admin/me", &[("cf-access-jwt-assertion", "not-a-token".into())], None).await;
+    assert_eq!((refused.status, refused.body["signIn"].as_str()), (StatusCode::UNAUTHORIZED, Some("/auth/login")));
     let via_access =
         call(&e, "GET", "/api/v1/admin/me", &[("cf-access-jwt-assertion", access_token(ACCESS_ADMIN))], None).await;
     assert_eq!((via_access.status, via_access.body["via"].as_str()), (StatusCode::OK, Some("access")));
