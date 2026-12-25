@@ -39,7 +39,7 @@ url = "=2.5.9"
 unicode-segmentation = "=1.14.0"
 unicode-normalization = "=0.1.26"
 # The page's HTML, built with automatic escaping.
-maud = "=0.27.0"
+maud = "=0.28.0"
 sha2 = "=0.11.3"
 hex = "=0.4.3"
 # Pictures: decoding the raster formats a person may upload, and rasterising the operator's own SVG.
