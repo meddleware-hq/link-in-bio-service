@@ -35,7 +35,7 @@ pub enum Auth {
     Public,
     /// A signed-in account (the session cookie).
     Session,
-    /// The operator (Cloudflare Access and the Keto role).
+    /// The operator (an OpenID Connect session and the console membership).
     Operator,
 }
 

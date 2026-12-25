@@ -124,9 +124,8 @@ pub struct HostedConfig {
     pub bank_feeds: Vec<BankFeedEnv>,
     /// Seconds between polls of the bank feeds.
     pub bank_feed_poll_secs: u64,
-    /// The operator console's sign-in settings, when configured.
-    pub access: Option<AccessEnv>,
-    /// Which sign-in paths the console accepts (`ADMIN_AUTH`: `access` by default, `both`, `oidc`).
+    /// Which sign-in paths the console accepts (`ADMIN_AUTH`: `oidc`, or unset for none, so the console refuses every request).
+    /// `access` and `both` are refused: the Cloudflare Access path has no role service since the Ory stack was removed (D216).
     pub admin_auth: AdminAuth,
     /// The OpenID Connect sign-in settings, present when `ADMIN_AUTH` is `both` or `oidc`.
     pub oidc: Option<OidcEnv>,
@@ -314,19 +313,6 @@ pub struct ChainPaymentsEnv {
     pub methods: Vec<(String, String)>,
     /// The webhook public key, if set.
     pub webhook_key: Option<String>,
-}
-
-/// The operator console's sign-in settings.
-#[derive(Debug, Clone)]
-pub struct AccessEnv {
-    /// The Access team domain, an https address, which is both the token issuer and where its keys come from.
-    pub team_domain: String,
-    /// The audience tag the tokens must carry.
-    pub audience: String,
-    /// Keto's read address, for the role check.
-    pub keto_read_url: String,
-    /// The console's origin.
-    pub admin_origin: String,
 }
 
 /// The console's sign-in through the platform's OpenID Connect provider (docs/auth/CONSOLE_SIGNIN.md in the platform workspace). The two secrets are files, never variables.
@@ -701,27 +687,18 @@ impl HostedConfig {
         }
         // Between five minutes and a day, fifteen minutes by default.
         let bank_feed_poll_secs = number(&get, "BANK_FEED_POLL_SECS", 900u64, 300, 86_400)?;
-        // Which sign-in paths the console accepts; `access` when unset, which is what ran before the migration.
+        // Which sign-in paths the console accepts. Unset (every process but the console, which is the only one that sees the setting) opens none. The Access
+        // path is refused: its role service went with the Ory stack (D216), so it could only refuse everyone; stage 10 of the identity migration removes it.
         let admin_auth = match get("ADMIN_AUTH").as_deref().map(str::trim) {
             None | Some("") => AdminAuth::Access,
-            Some(v) => AdminAuth::parse(v)
-                .ok_or_else(|| HostedConfigError::Invalid("ADMIN_AUTH", "must be access, both or oidc".into()))?,
-        };
-        // The console's sign-in is configured only when both the team domain and the audience are set (and not read at all when only OpenID Connect is accepted).
-        let access = match (get("ACCESS_TEAM_DOMAIN").filter(|_| admin_auth.accepts_access()), get("ACCESS_AUD")) {
-            // The team domain is both the token issuer and where its signing keys are fetched: https only, or the keys
-            // could be swapped on the way.
-            // The identity keys come from this address, so it must be https.
-            (Some(team), Some(_)) if !team.trim().starts_with("https://") => {
-                return Err(HostedConfigError::Invalid("ACCESS_TEAM_DOMAIN", "must be https".into()));
+            Some("oidc") => AdminAuth::Oidc,
+            Some("access" | "both") => {
+                return Err(HostedConfigError::Invalid(
+                    "ADMIN_AUTH",
+                    "access and both are no longer accepted (the Access path has no role service); use oidc".into(),
+                ));
             }
-            (Some(team), Some(aud)) if !aud.trim().is_empty() => Some(AccessEnv {
-                team_domain: team.trim().trim_end_matches('/').to_string(),
-                audience: aud.trim().to_string(),
-                keto_read_url: get("KETO_READ_URL").ok_or(HostedConfigError::Missing("KETO_READ_URL"))?,
-                admin_origin: get("ADMIN_ORIGIN").ok_or(HostedConfigError::Missing("ADMIN_ORIGIN"))?,
-            }),
-            _ => None,
+            Some(_) => return Err(HostedConfigError::Invalid("ADMIN_AUTH", "must be oidc".into())),
         };
         // The OpenID Connect sign-in: required when a mode accepts it, and then the https issuer and origin, unless this is a local test.
         let oidc = if admin_auth.accepts_session() {
@@ -904,7 +881,6 @@ impl HostedConfig {
             open_payments,
             bank_feeds,
             bank_feed_poll_secs,
-            access,
             admin_auth,
             oidc,
         })
@@ -1101,19 +1077,31 @@ mod tests {
         assert!(with(("WEB_RISK_MONTHLY_CAP", "50")).is_ok());
         assert!(with(("WEB_RISK_MAX_ENTRIES", "300000")).is_err(), "a power of two");
         assert!(with(("ACCOUNT_LIMITS", "unlimited")).is_err());
-        let access = |team: &'static str| {
+        // The Access path is refused outright, whatever else is set: it has no role service in production. The sign-in mode is read with a complete
+        // OpenID Connect configuration (the issuer given), so only the mode decides.
+        let mode = |m: &'static str, issuer: &'static str| {
             let mut v = base.to_vec();
             v.extend([
-                ("ACCESS_TEAM_DOMAIN", team),
+                ("ADMIN_AUTH", m),
+                ("ACCESS_TEAM_DOMAIN", "https://team.cloudflareaccess.com"),
                 ("ACCESS_AUD", "aud"),
-                ("KETO_READ_URL", "http://keto.auth.svc.cluster.local:4466"),
-                ("ADMIN_ORIGIN", "https://admin.example.org"),
+                ("OIDC_ISSUER", issuer),
+                ("OIDC_CLIENT_ID", "c"),
+                ("OIDC_CLIENT_SECRET_FILE", "/s"),
+                ("AUTHZ_URL", "http://fga.example"),
+                ("ADMIN_ORIGIN", "https://admin.example"),
             ]);
             HostedConfig::from_env(env(&v))
         };
-        assert!(access("http://team.cloudflareaccess.com").is_err(), "the identity keys come over https only");
-        let ok = access("https://team.cloudflareaccess.com/").unwrap().access.unwrap();
-        assert_eq!(ok.team_domain, "https://team.cloudflareaccess.com");
+        let issuer = "https://id.example/realms/x";
+        assert!(mode("access", issuer).is_err(), "the Access path has no role service");
+        assert!(mode("both", issuer).is_err(), "the Access path has no role service");
+        assert!(mode("none", issuer).is_err(), "an unknown mode is refused");
+        assert_eq!(mode("oidc", issuer).unwrap().admin_auth, AdminAuth::Oidc);
+        assert!(
+            mode("oidc", "http://id.example/realms/x").is_err(),
+            "the identity provider is reached over https only"
+        );
         assert!(HostedConfig::from_env(env(&[("PAGES_DOMAIN", "x"), ("APP_HOST", "app.example.link")])).is_err());
     }
 

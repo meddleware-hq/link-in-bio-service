@@ -7,7 +7,7 @@
 //! - [`session`]: opaque session tokens (only their SHA-256 is stored) in a `__Host-` cookie, and the CSRF rule.
 //!
 //! Every function here is pure or wraps a pure library: the store and the HTTP layer live elsewhere, so the
-//! [`Authenticator`] methods can be swapped (a Kratos or OIDC adapter later) without touching them.
+//! [`Authenticator`] methods can be swapped (an OpenID Connect adapter later) without touching them.
 
 /// WebAuthn passkeys.
 pub mod passkey;

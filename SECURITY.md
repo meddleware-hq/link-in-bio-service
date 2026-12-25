@@ -29,9 +29,11 @@ providers and banks themselves, and the editor UI (`link-in-bio-ui`, its own pol
    one-use. Session, recovery and invite codes are stored only as SHA-256. Sessions are `__Host-` cookies (Secure,
    HttpOnly, SameSite=Strict), 14 days idle and 60 days at most, and end on suspension. Every state-changing app request
    needs `Origin` equal to the app origin and the `X-Link-In-Bio-Request` header.
-6. **The console** answers only with a Cloudflare Access token (RS256 against the team's keys, issuer, audience and
-   time checked, skew 60 s) whose subject holds `LinkInBio:admin#member` in Keto; Keto unreachable means `503`, never
-   allowed. It sets the same CSRF rule, and its answers are never cached.
+6. **The console** answers only with a session made by the platform's OpenID Connect provider (authorization code with
+   PKCE, the ID token's signature, issuer, audience, nonce and expiry checked) whose subject the policy decision point
+   (OpenFGA, over AuthZEN) says is an operator of the console; a decision point that cannot answer means `503`, never
+   allowed. It sets the same CSRF rule, and its answers are never cached. The Cloudflare Access path is refused in any
+   configuration (its role service went with the Ory stack) and is removed at stage 10 of the identity migration.
 7. **Billing.** A paid period changes only through the ledger, once per provider event (a unique key), from a
    notification whose signature the provider's adapter checked (ed25519 for Chain Payments, HMAC-SHA256 for Square,
    GoCardless and Paddle with Paddle's five-minute window), from a bank credit matched by its ISO 11649 reference,

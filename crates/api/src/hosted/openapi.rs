@@ -108,7 +108,7 @@ pub fn admin_document() -> Value {
     build(
         // The title of the admin document.
         "Link in Bio admin API",
-        "The operator console's API, behind Cloudflare Access and the LinkInBio Keto role.",
+        "The operator console's API, behind an OpenID Connect session and the console membership the policy decision point grants.",
         ADMIN_ROUTES,
     )
 }

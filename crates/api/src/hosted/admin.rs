@@ -1,7 +1,7 @@
-//! The operator console's API (`/api/v1/admin/…` on the admin host, behind Cloudflare Access and the Keto role):
+//! The operator console's API (`/api/v1/admin/…` on the admin host, behind an OpenID Connect session and the console membership):
 //! accounts, invites (issued only here, never automatically), saved selections, reports and appeals with statements
 //! of reasons, suspension, operator grants, the blocklist, link verdicts and the audit log. Every change is audited
-//! with the operator's Access subject.
+//! with the operator's subject.
 
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;

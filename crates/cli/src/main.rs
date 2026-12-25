@@ -619,7 +619,7 @@ fn main() -> ExitCode {
 mod hosted_env_tests {
     use super::Role;
 
-    /// Only the console sees `ADMIN_AUTH`; every other role keeps the default (Access only), whatever the shared configuration says.
+    /// Only the console sees `ADMIN_AUTH`; every other role keeps the default (no sign-in path), whatever the shared configuration says.
     #[test]
     fn only_the_console_sees_the_admin_auth_switch() {
         // A shared configuration that switches the console to OpenID Connect.

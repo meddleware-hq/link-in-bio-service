@@ -238,16 +238,9 @@ impl App {
                 }
             }
         }
-        // The operator's sign-in, when the console is configured: tokens from the team's key set, roles from Keto.
-        let access = config.access.as_ref().map(|a| {
-            access::Admins::new(access::AccessConfig {
-                issuer: a.team_domain.clone(),
-                audience: a.audience.clone(),
-                jwks: access::JwksSource::Remote(format!("{}/cdn-cgi/access/certs", a.team_domain)),
-                roles: access::RoleSource::Keto(a.keto_read_url.clone()),
-                admin_origin: a.admin_origin.clone(),
-            })
-        });
+        // The Cloudflare Access path is never built from the configuration: its role service went with the Ory stack (D216). The tests build it with a fixed
+        // operator list until stage 10 of the identity migration removes it.
+        let access = None;
         // The OpenID Connect sign-in, when a mode accepts it: the two secrets are read from their mounted files.
         let oidc = match config.oidc.as_ref() {
             Some(o) => Some(

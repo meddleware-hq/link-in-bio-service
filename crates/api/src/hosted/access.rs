@@ -1,14 +1,14 @@
 //! The operator console's gate, on every admin `/api/v1/admin` request (the same rule as the content hub's):
 //!
 //! 1. **CSRF** (state-changing methods): the `X-Link-In-Bio-Request` header and `Origin` = the admin origin. → 403
-//! 2. **Identity**: `Cf-Access-Jwt-Assertion` verifies against the Access team's JWKS (cached; refreshed when a token
-//!    names an unknown key, at most every 30 s). → 401
-//! 3. **Role**: Keto says `LinkInBio:admin#member@<subject>` (cached 30 s allowed, 5 s denied). → 403; Keto down → 503.
+//! 2. **Identity and role**: a session made by the platform's OpenID Connect provider ([`super::oidc`], routes in [`super::oidc_routes`]), and the policy
+//!    decision point (OpenFGA) must say the subject is an operator of the console. → 401 without a session, 403 not an operator, 503 when it cannot answer.
 //!
-//! A second way in exists beside it while Cloudflare Access is being replaced (`ADMIN_AUTH`, [`AdminAuth`]): a session made by the platform's OpenID Connect provider
-//! ([`super::oidc`], routes in [`super::oidc_routes`]), whose role check is the policy decision point (OpenFGA) instead of Keto.
+//! The Cloudflare Access path ([`Admins`], `Cf-Access-Jwt-Assertion` verified against a JWKS) is kept for the tests only, with a fixed operator list, until stage 10
+//! of the identity migration removes it: its production role service went with the Ory stack (D216), so the configuration never builds it
+//! (`ADMIN_AUTH=access` and `both` are refused, config.rs).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -16,7 +16,6 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderMap, Method};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use serde::Deserialize;
 use tokio::sync::{Mutex, RwLock};
 
 use super::Shared;
@@ -32,14 +31,8 @@ pub use link_in_bio_auth::session::CSRF_HEADER;
 const JWKS_MIN_REFRESH: Duration = Duration::from_secs(30);
 /// A cached key set older than this is fetched again before use.
 const JWKS_MAX_AGE: Duration = Duration::from_secs(3600);
-/// How long a "yes" is remembered.
-const ROLE_ALLOWED_TTL: Duration = Duration::from_secs(30);
-/// How long a "no" is remembered (short, so a new operator is let in quickly).
-const ROLE_DENIED_TTL: Duration = Duration::from_secs(5);
 /// The most bytes read from the key set.
 const MAX_JWKS_BYTES: usize = 64 * 1024;
-/// The most bytes read from the role check.
-const MAX_KETO_BYTES: usize = 4 * 1024;
 
 /// Where the keys that sign the operator's tokens come from.
 #[derive(Debug, Clone)]
@@ -50,11 +43,9 @@ pub enum JwksSource {
     Static(JwkSet),
 }
 
-/// Where the operator role is decided.
+/// Where the Access path's operator role is decided: only a fixed list, for the tests. The production source went with the Ory stack (D216).
 #[derive(Debug, Clone)]
 pub enum RoleSource {
-    /// The authorisation service's read address.
-    Keto(String),
     /// Tests only.
     Static(BTreeSet<String>),
 }
@@ -128,25 +119,16 @@ pub struct Operator {
     pub via: Via,
 }
 
-/// The operator sign-in checker: it verifies tokens, caches the keys and the role answers, and refreshes the keys when a token names one it does not know.
+/// The Access path's sign-in checker (tests only until stage 10): it verifies tokens, caches the keys, and refreshes them when a token names one it does not know.
 pub struct Admins {
     /// The settings.
     cfg: AccessConfig,
-    /// The client for the key set and the role check, with short timeouts and no redirects.
+    /// The client for the key set, with short timeouts and no redirects.
     http: reqwest::Client,
     /// The cached key set and when it was fetched.
     keys: RwLock<(JwkSet, Option<Instant>)>,
     /// When the key set was last asked for, to limit how often it is.
     last_refresh: Mutex<Option<Instant>>,
-    /// Role answers by subject, with when each was made.
-    roles: Mutex<HashMap<String, (bool, Instant)>>,
-}
-
-/// The authorisation service's answer to a check.
-#[derive(Deserialize)]
-struct KetoCheck {
-    /// Whether the subject has the role.
-    allowed: bool,
 }
 
 impl Admins {
@@ -165,13 +147,7 @@ impl Admins {
             JwksSource::Static(k) => (k.clone(), Some(Instant::now())),
             JwksSource::Remote(_) => (JwkSet { keys: Vec::new() }, None),
         };
-        Arc::new(Self {
-            cfg,
-            http,
-            keys: RwLock::new(keys),
-            last_refresh: Mutex::new(None),
-            roles: Mutex::new(HashMap::new()),
-        })
+        Arc::new(Self { cfg, http, keys: RwLock::new(keys), last_refresh: Mutex::new(None) })
     }
 
     /// The console's origin, which a write must come from.
@@ -231,38 +207,10 @@ impl Admins {
         Ok(Operator { subject: verified.subject, display_name: verified.display_name, via: Via::Access })
     }
 
-    /// Whether the subject has the operator role, from the cache or from Keto; a role service that is down is an error, not a "no".
-    pub async fn is_admin(&self, subject: &str) -> Result<bool, ApiError> {
-        // A recent answer is reused, "yes" for longer than "no".
-        if let Some((allowed, at)) = self.roles.lock().await.get(subject).copied() {
-            let ttl = if allowed { ROLE_ALLOWED_TTL } else { ROLE_DENIED_TTL };
-            if at.elapsed() < ttl {
-                return Ok(allowed);
-            }
-        }
-        let allowed = match &self.cfg.roles {
-            RoleSource::Static(admins) => admins.contains(subject),
-            RoleSource::Keto(base) => {
-                let unavailable = || ApiError::Unavailable("authorisation service unavailable");
-                let mut url = url::Url::parse(&format!("{}/relation-tuples/check/openapi", base.trim_end_matches('/')))
-                    .map_err(|_| unavailable())?;
-                url.query_pairs_mut()
-                    // The question is whether the subject is a member of the Link in Bio operators.
-                    .append_pair("namespace", "LinkInBio")
-                    .append_pair("object", "admin")
-                    .append_pair("relation", "member")
-                    .append_pair("subject_id", subject);
-                let resp = self.http.get(url).send().await.map_err(|_| unavailable())?;
-                if !resp.status().is_success() {
-                    return Err(unavailable());
-                }
-                let body = link_in_bio_billing::read_limited(resp, MAX_KETO_BYTES).await.map_err(|_| unavailable())?;
-                serde_json::from_slice::<KetoCheck>(&body).map_err(|_| unavailable())?.allowed
-            }
-        };
-        // The answer is remembered.
-        self.roles.lock().await.insert(subject.to_owned(), (allowed, Instant::now()));
-        Ok(allowed)
+    /// Whether the subject is on the fixed operator list.
+    pub fn is_admin(&self, subject: &str) -> bool {
+        let RoleSource::Static(admins) = &self.cfg.roles;
+        admins.contains(subject)
     }
 }
 
@@ -288,16 +236,12 @@ async fn identify_by_session(app: &Shared, headers: &HeaderMap) -> Result<Option
     }
 }
 
-/// The person behind a Cloudflare Access token, when that path is accepted and configured and the header is present. Their role is Keto's.
+/// The person behind a Cloudflare Access token, when that path is accepted and configured and the header is present. Their role comes from the fixed list.
 async fn identify_by_access(app: &Shared, headers: &HeaderMap) -> Result<Option<Operator>, ApiError> {
     let Some(admins) = app.access.as_ref().filter(|_| app.admin_auth.accepts_access()) else { return Ok(None) };
     let Some(token) = headers.get(ACCESS_JWT_HEADER).and_then(|v| v.to_str().ok()) else { return Ok(None) };
     let op = admins.identify(token).await?;
-    if admins.is_admin(&op.subject).await? {
-        Ok(Some(op))
-    } else {
-        Err(ApiError::Forbidden("not an operator of Link in Bio"))
-    }
+    if admins.is_admin(&op.subject) { Ok(Some(op)) } else { Err(ApiError::Forbidden("not an operator of Link in Bio")) }
 }
 
 /// The session cookie's value in the request's `Cookie` headers, if there is one.

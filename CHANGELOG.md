@@ -4,9 +4,18 @@
 
 ### Changed
 
+- The console signs in only through OpenID Connect: `ADMIN_AUTH=access` and `both` stop the process at startup, and the Cloudflare Access gate is no longer
+  built from the configuration (`ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are not read). Its role service, Keto, went with the platform's Ory stack (workspace
+  D216, FU-0381), so the path could only refuse everyone; the code stays for the tests until stage 10 of the identity migration removes it. Unset still
+  means no sign-in path (every process but the console). The live console has used `ADMIN_AUTH=oidc` since 2026-12-24.
+- The admin OpenAPI description names the OpenID Connect session and the console membership.
 - CI: the green-CI read is pinned to the web-foundation commit that refuses a tag on a commit that is not on main, even when the CI fallback would pass (workspace FU-0361).
 - CI: the release workflow's header and the repository's notes no longer describe the removed private-registry mirror job or its credentials (the private registry is filled on the node).
 - Dependencies: an override gives postcss-html (stylelint's HTML/Vue syntax, development only) htmlparser2 ^12, so domutils is 4.1.2 and the high advisories of 2026-12-24 no longer fail the audit.
+
+### Removed
+
+- The Keto role check and `KETO_READ_URL`.
 
 ## [0.0.22] - 2026-12-20
 
