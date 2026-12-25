@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Link in Bio admin API",
-    "version": "0.0.22",
+    "version": "0.0.23",
     "description": "The operator console's API, behind an OpenID Connect session and the console membership the policy decision point grants.",
     "license": {
       "name": "0BSD",
