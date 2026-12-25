@@ -93,7 +93,7 @@ async fn overview(State(app): State<Shared>) -> ApiResult<Json<Value>> {
             "paidMonthlyCalls": c.web_risk_paid_monthly_calls,
             "allowance": c.web_risk_monthly_cap + c.web_risk_paid_monthly_calls,
             "rechecksStopAt": (c.web_risk_mode == super::config::WebRiskMode::Lookup)
-                .then(|| (c.web_risk_monthly_cap + c.web_risk_paid_monthly_calls) * link_in_bio_safety::RECHECK_SHARE_PERCENT / 100),
+                .then_some((c.web_risk_monthly_cap + c.web_risk_paid_monthly_calls) * link_in_bio_safety::RECHECK_SHARE_PERCENT / 100),
             // Update: the billed confirmations and the lists.
             "confirms": app.store.counter("webrisk-confirm", &link_in_bio_safety::period(now())).await?,
             "confirmMonthlyCap": c.web_risk_confirm_monthly_cap,
