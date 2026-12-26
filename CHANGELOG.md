@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Documentation: the settings of the static page (`SITE_CONFIG`, `MANIFEST`, `ASSETS_DIR`, `ACTOR_PUBLIC_KEY`, `LISTEN_ADDR`) are in the README and `LISTEN_ADDR` is in the hosted configuration table; the help text of `serve --listen` says that every mode but `local` uses it.
+
 ## [0.0.23] - 2026-12-25
 
 ### Changed

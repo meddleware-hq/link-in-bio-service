@@ -36,6 +36,16 @@ docker run --rm --read-only -p 127.0.0.1:8080:8080 -v "$PWD/examples:/config:ro"
   -e SITE_CONFIG=/config/site.json -e MANIFEST=/config/manifest.json quay.io/meddleware/link-in-bio-service:<version> serve --mode static
 ```
 
+The static page takes each setting as a variable or a flag:
+
+| Variable | Flag | What it is |
+| --- | --- | --- |
+| `SITE_CONFIG` | `--config` | the site configuration (JSON); required |
+| `MANIFEST` | `--manifest` | the page document; required |
+| `ASSETS_DIR` | `--assets` | the directory of the page's picture; by default the manifest's own |
+| `ACTOR_PUBLIC_KEY` | `--actor-key` | a public key (PEM) to publish for fediverse servers that expect one; none by default |
+| `LISTEN_ADDR` | `--listen` | the address to listen on; `0.0.0.0:8080` by default (the hosted roles use it too) |
+
 ## Run, upgrade and back up the hosted service
 
 - **Run.** One image, five processes (the table in [docs/HOSTED.md](docs/HOSTED.md#process-roles)): `migrate` once, then `serve --mode pages`, `app` and `admin`, and one `worker`. Each takes the database role named there, so a process that serves the public never holds write rights. Every setting is an environment variable; the list, with what each switch does when it is unset, is in [docs/HOSTED.md](docs/HOSTED.md#configuration). The page is a separate image (`link-in-bio-ui`).

@@ -27,6 +27,7 @@ in the environment. Every switch starts at its safest value, and each one can on
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `DATABASE_URL` | required | `postgres://…?sslmode=verify-full&sslrootcert=…` (plain text only with `ALLOW_INSECURE_DATABASE=1`, for local tests) |
+| `LISTEN_ADDR` | `0.0.0.0:8080` | where `serve` listens (every hosted role; the worker has `WORKER_LISTEN_ADDR`) |
 | `PAGES_DOMAIN` | required | tenant pages live at `<handle>.<PAGES_DOMAIN>` |
 | `APP_HOST` | required | the app host; also the passkey RP ID; it may be on another registrable domain than `PAGES_DOMAIN` (recommended: user pages on their own domain) |
 | `PRODUCT_NAME` | `Link in Bio` | the product's name shown to people (any Unicode, for example `µProfile`) |

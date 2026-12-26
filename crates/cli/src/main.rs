@@ -84,7 +84,7 @@ enum Command {
         /// static: the actor's public key (PEM), published for fediverse servers that expect one.
         #[arg(long, env = "ACTOR_PUBLIC_KEY")]
         actor_key: Option<PathBuf>,
-        /// static: the address to listen on.
+        /// The address to listen on (every mode except local, which uses the loopback port).
         #[arg(long, env = "LISTEN_ADDR", default_value = "0.0.0.0:8080")]
         listen: SocketAddr,
         /// local: the page's directory (manifest.json and pictures).
