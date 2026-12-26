@@ -2126,7 +2126,7 @@ checksum = "7ebb8d8732c6a6df3d8f032a82911cfc747e00efb95cc46e8d0acd5b5b88570c"
 [[package]]
 name = "meddleware-identity"
 version = "0.0.1"
-source = "git+https://github.com/meddleware-hq/identity-contract?tag=v0.0.10#dfccc692c6be0c70232b6341dc3abbf5eec2f453"
+source = "git+https://github.com/meddleware-hq/identity-contract?tag=v0.0.9#7e0498a4aebc424c491b3e72d7b342fb1d460bf7"
 dependencies = [
  "base64 0.23.1",
  "ring",
