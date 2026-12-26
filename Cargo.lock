@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "access-gate-gateway-core"
-version = "0.0.41"
+version = "0.0.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "66c58b94ec3e2e97166ed831a0ccdce73664342708ed907fb5d6159843f3a31d"
+checksum = "deba924da49abddca3daeeae8f8119a99a5d21f15f0285c179bf9b433e75586b"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
