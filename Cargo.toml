@@ -44,7 +44,7 @@ sha2 = "=0.11.3"
 hex = "=0.4.3"
 # Pictures: decoding the raster formats a person may upload, and rasterising the operator's own SVG.
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
-resvg = { version = "=0.50.0", default-features = false }
+resvg = { version = "=0.51.0", default-features = false }
 pulldown-cmark = { version = "=0.13.6", default-features = false, features = ["html"] }
 # The HTTP stack.
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "query", "tokio", "tower-log"] }
