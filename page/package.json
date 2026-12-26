@@ -21,7 +21,7 @@
     "@meddleware/design-tokens": "^0.1.19",
     "@meddleware/frontend-config": "^0.0.24",
     "@meddleware/ui": "0.1.52",
-    "@playwright/test": "~1.66.0",
+    "@playwright/test": "~1.66.1",
     "lucide-static": "1.94.0",
     "simple-icons": "16.41.0",
     "stylelint": "^18.2.0",
