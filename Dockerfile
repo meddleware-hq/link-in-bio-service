@@ -13,7 +13,7 @@
 # no Node stage is needed. Both base images are pinned by digest (multi-arch index); bump tag and digest together.
 # =============================================================================
 
-FROM docker.io/library/rust:1-slim@sha256:4df2ae8cfdfebdfc13a65da7f253b73d68983dc0339f2719bc17a279c913b13d AS chef
+FROM docker.io/library/rust:1-slim@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS chef
 RUN cargo install cargo-chef --version 0.1.78 --locked
 WORKDIR /src
 
