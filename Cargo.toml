@@ -50,7 +50,7 @@ pulldown-cmark = { version = "=0.13.6", default-features = false, features = ["h
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "query", "tokio", "tower-log"] }
 tower = { version = "=0.5.3", default-features = false, features = ["util", "limit", "timeout"] }
 tower-http = { version = "=0.7.1", default-features = false, features = ["timeout", "limit"] }
-tokio = { version = "=1.54.2", default-features = false }
+tokio = { version = "=1.55.0", default-features = false }
 clap = { version = "=4.6.10", default-features = false, features = ["std", "derive", "env", "help", "usage", "error-context"] }
 tracing = "=0.1.45"
 tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["fmt", "json", "env-filter", "ansi"] }
@@ -60,7 +60,7 @@ proptest = "=1.12.0"
 sqlx = { version = "=0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "macros", "migrate", "json", "time", "uuid"] }
 # Time, ids, encodings and the crypto the sign-in and the billing adapters use.
 time = { version = "=0.3.55", default-features = false, features = ["std", "formatting", "parsing", "macros"] }
-uuid = { version = "=1.29.3", default-features = false, features = ["std", "v4", "serde"] }
+uuid = { version = "=1.30.0", default-features = false, features = ["std", "v4", "serde"] }
 base64 = "=0.23.1"
 ring = "=0.17.14"
 rustls = { version = "=0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
